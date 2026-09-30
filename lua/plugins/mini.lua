@@ -5,14 +5,14 @@ return {
     event = "VeryLazy",
     vscode = true,
     keys = {
-      { "S", "s$", desc = "replace content with register until line end", remap = true },
+      -- { "S", "s$", desc = "replace content with register until line end", remap = true },
     },
     opts = {
       exchange = {
         prefix = "cx",
       },
       replace = {
-        prefix = "s",
+        prefix = "S",
       },
     },
   },
@@ -154,12 +154,12 @@ return {
     "nvim-mini/mini.surround",
     opts = {
       mappings = {
-        add = "sa", -- Add surrounding in Normal and Visual modes
-        replace = "sr", -- Replace surrounding
-        delete = "sd", -- Delete surrounding
-        find = "sf", -- Find surrounding (to the right)
-        find_left = "sF", -- Find surrounding (to the left)
-        highlight = "sh", -- Highlight surrounding
+        add = "gra", -- Add surrounding in Normal and Visual modes
+        replace = "grr", -- Replace surrounding
+        delete = "grd", -- Delete surrounding
+        find = "grf", -- Find surrounding (to the right)
+        find_left = "grF", -- Find surrounding (to the left)
+        highlight = "grh", -- Highlight surrounding
         update_n_lines = "gsn", -- Update `n_lines`
       },
     },

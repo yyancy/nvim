@@ -48,9 +48,9 @@ set("n", "dw", "diw", { desc = "delete word" })
 set("n", "dq", "diq", { remap = true, desc = "delete quoted string" })
 set("n", "db", "dib", { remap = true, desc = "delete bracket content" })
 
-set("n", "sw", "siw", { desc = "surround word" })
-set("n", "sq", "siq", { remap = true, desc = "surround quoted" })
-set("n", "sb", "sib", { remap = true, desc = "surround bracket" })
+set("n", "Sw", "Siw", { remap = true, desc = "surround word" })
+set("n", "Sq", "Siq", { remap = true, desc = "surround quoted" })
+set("n", "Sb", "Sib", { remap = true, desc = "surround bracket" })
 
 set("n", "cw", "ciw", { desc = "change word" })
 set("n", "cq", "ciq", { remap = true, desc = "change quoted" })

@@ -242,20 +242,20 @@ return {
       },
     },
     keys = {
-      { "s", mode = { "n", "x", "o" }, false },
-      { "S", mode = { "n", "x", "o" }, false },
+      -- { "s", mode = { "n", "x", "o" }, false },
+      -- { "S", mode = { "n", "x", "o" }, false },
       { "r", mode = "o", false },
       { "R", mode = { "o", "x" }, false },
+      -- {
+      --   "<A-s>",
+      --   mode = { "n", "x", "o" },
+      --   function()
+      --     require("flash").jump()
+      --   end,
+      --   desc = "Flash",
+      -- },
       {
         "<A-s>",
-        mode = { "n", "x", "o" },
-        function()
-          require("flash").jump()
-        end,
-        desc = "Flash",
-      },
-      {
-        "<A-s><A-s>",
         mode = { "n", "x", "o" },
         function()
           require("flash").jump({ continue = true })
