@@ -12,14 +12,12 @@ vim.api.nvim_create_autocmd("User", {
 })
 
 -- Customize LSP float window max width for better diagnostics display
--- Reference: https://neovim.discourse.group/t/lsp-hover-float-window-too-wide/3276
-local orig_util_open_floating_preview = vim.lsp.util.open_floating_preview
+-- (vim.lsp.with was removed in Neovim 0.11, so wrap open_floating_preview instead)
+local orig_open_floating_preview = vim.lsp.util.open_floating_preview
 ---@diagnostic disable-next-line: duplicate-set-field
 function vim.lsp.util.open_floating_preview(contents, syntax, opts, ...)
-  opts = opts or {}
-  opts.border = opts.border or "single"
-  opts.max_width = opts.max_width or 50
-  return orig_util_open_floating_preview(contents, syntax, opts, ...)
+  opts = vim.tbl_deep_extend("force", { border = "single", max_width = 50 }, opts or {})
+  return orig_open_floating_preview(contents, syntax, opts, ...)
 end
 
 -- Clipboard integration
