@@ -290,7 +290,15 @@ return {
     },
   },
   {
+    "nvim-treesitter/nvim-treesitter-context",
+    opts = {
+      max_lines = 5,
+      mode = "cursor",
+    },
+  },
+  {
     "chrisgrieser/nvim-spider",
+    enabled = false,
     lazy = true,
     keys = {
       { "w", "<cmd>lua require('spider').motion('w')<CR>", mode = { "n", "o", "x" } },
