@@ -1,6 +1,11 @@
 return {
   {
     "folke/snacks.nvim",
+    picker = {
+      matcher = {
+        fuzzy = true, -- use fuzzy matching
+      },
+    },
     keys = {
       {
         "<leader>r",
@@ -23,7 +28,7 @@ return {
         end,
         desc = "Buffers",
       },
-      { "<leader>fa", LazyVim.pick("live_grep"), desc = "Grep (Root Dir)" },
+      -- { "<leader>fa", LazyVim.pick("live_grep"), desc = "Grep (Root Dir)" },
     },
   },
 
@@ -309,6 +314,160 @@ return {
     opts = {
       subwordMovement = false,
       skipInsignificantPunctuation = true,
+    },
+  },
+
+  {
+    "ibhagwan/fzf-lua",
+    dependencies = {
+      "nvim-tree/nvim-web-devicons",
+    },
+
+    cmd = "FzfLua",
+
+    keys = {
+      -- 全项目代码内容 fuzzy search
+      {
+        "<leader>fa",
+        function()
+          require("fzf-lua").grep_project()
+        end,
+        desc = "Search Project Lines",
+      },
+
+      -- 实时正则搜索
+      {
+        "<leader>sG",
+        function()
+          require("fzf-lua").live_grep()
+        end,
+        desc = "Live Grep",
+      },
+
+      -- 搜索光标下单词
+      {
+        "<leader>sw",
+        function()
+          require("fzf-lua").grep_cword()
+        end,
+        desc = "Search Word",
+      },
+
+      -- 搜索可视选择
+      {
+        "<leader>sw",
+        function()
+          require("fzf-lua").grep_visual()
+        end,
+        mode = "v",
+        desc = "Search Selection",
+      },
+
+      -- 文件搜索
+      {
+        "<leader>sf",
+        function()
+          require("fzf-lua").files()
+        end,
+        desc = "Find Files",
+      },
+
+      -- Buffer 搜索
+      {
+        "<leader>sb",
+        function()
+          require("fzf-lua").buffers()
+        end,
+        desc = "Find Buffers",
+      },
+
+      -- 帮助文档
+      {
+        "<leader>sh",
+        function()
+          require("fzf-lua").helptags()
+        end,
+        desc = "Help Tags",
+      },
+
+      -- 最近打开文件
+      {
+        "<leader>sr",
+        function()
+          require("fzf-lua").oldfiles()
+        end,
+        desc = "Recent Files",
+      },
+
+      -- 恢复上一次搜索
+      {
+        "<leader>sR",
+        function()
+          require("fzf-lua").resume()
+        end,
+        desc = "Resume Search",
+      },
+    },
+
+    opts = {
+      -- 窗口
+      winopts = {
+        height = 0.85,
+        width = 0.90,
+        row = 0.5,
+        col = 0.5,
+        border = "rounded",
+
+        preview = {
+          layout = "flex",
+          horizontal = "right:50%",
+          vertical = "down:50%",
+          flip_columns = 120,
+        },
+      },
+
+      -- FZF 全局参数
+      fzf_opts = {
+        ["--layout"] = "reverse",
+        ["--border"] = "none",
+        ["--info"] = "inline-right",
+        ["--height"] = "100%",
+        ["--multi"] = true,
+        ["--highlight-line"] = true,
+      },
+
+      -- 搜索配置
+      grep = {
+        rg_opts = table.concat({
+          "--column",
+          "--line-number",
+          "--no-heading",
+          "--color=always",
+          "--smart-case",
+          "--max-columns=4096",
+        }, " "),
+
+        multiprocess = true,
+        git_icons = false,
+        file_icons = true,
+      },
+
+      -- 文件搜索
+      files = {
+        fd_opts = table.concat({
+          "--color=never",
+          "--type f",
+          "--hidden",
+          "--follow",
+          "--exclude .git",
+        }, " "),
+      },
+
+      -- Buffer 搜索
+      buffers = {
+        sort_lastused = true,
+        show_unloaded = true,
+      },
     },
   },
 }
