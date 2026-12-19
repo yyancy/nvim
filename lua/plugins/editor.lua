@@ -1,9 +1,33 @@
 return {
   {
     "folke/snacks.nvim",
-    picker = {
-      matcher = {
-        fuzzy = true, -- use fuzzy matching
+    opts = {
+      picker = {
+        matcher = {
+          fuzzy = true,
+        },
+        -- 上下布局：列表在上，预览在下
+        layout = {
+          layout = {
+            box = "vertical",
+            width = 0.9,
+            height = 0.85,
+            border = "rounded",
+            {
+              box = "vertical",
+              { win = "input", height = 1, border = "bottom" },
+              { win = "list", border = "none" },
+            },
+            { win = "preview", height = 0.4, border = "top" },
+          },
+        },
+        -- Java 等项目长路径缩短显示（保留最后 3 段）
+        formatters = {
+          file = {
+            filename_first = true,
+            truncate = 60,
+          },
+        },
       },
     },
     keys = {
@@ -410,7 +434,7 @@ return {
     },
 
     opts = {
-      -- 窗口
+      -- 窗口：上下布局，下面 preview
       winopts = {
         height = 0.85,
         width = 0.90,
@@ -419,10 +443,8 @@ return {
         border = "rounded",
 
         preview = {
-          layout = "flex",
-          horizontal = "right:50%",
-          vertical = "down:50%",
-          flip_columns = 120,
+          layout = "vertical",    -- 固定上下布局（列表在上，preview 在下）
+          vertical = "down:45%",  -- preview 占下方 45%
         },
       },
 
@@ -434,7 +456,15 @@ return {
         ["--height"] = "100%",
         ["--multi"] = true,
         ["--highlight-line"] = true,
+        -- jump mode: 按 ctrl-j 后每行出现字母标签，按字母跳转
+        -- jump-accept: 跳转后同时直接打开（单键完成选择）
+        ["--bind"] = "ctrl-j:jump,ctrl-J:jump-accept",
+        -- 自定义标签字符（默认用 abcdefghijklmnopqrstuvwxyz0123456789）
+        ["--jump-labels"] = "fjdksla;vmreiwoc",
       },
+
+      -- 路径展示：截断至最近 3 段，适合 Java 长包名路径
+      path_shorten = 1,  -- 把父级目录缩成首字母（如 c/m/j/f/M.java）
 
       -- 搜索配置
       grep = {
@@ -461,6 +491,7 @@ return {
           "--follow",
           "--exclude .git",
         }, " "),
+        path_shorten = 1,  -- 文件搜索中同样缩短目录名
       },
 
       -- Buffer 搜索
