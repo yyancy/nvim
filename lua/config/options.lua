@@ -8,8 +8,24 @@ vim.api.nvim_create_autocmd("User", {
   callback = function()
     require("util.inputmethod").setup()
     require("util.yank").setup()
+    require("util.paste_clean").setup()
   end,
 })
+
+-- Strip stray ^M (\r) characters from terminal bracketed-paste input (mouse
+-- paste, terminal/tmux/zellij paste shortcuts, etc.) before Neovim's default
+-- paste handler inserts it. This catches CRLF text pasted from Windows/WSL
+-- sources without needing a register-based workaround.
+do
+  local default_paste = vim.paste
+  ---@diagnostic disable-next-line: duplicate-set-field
+  vim.paste = function(lines, phase)
+    for i, line in ipairs(lines) do
+      lines[i] = line:gsub("\r", "")
+    end
+    return default_paste(lines, phase)
+  end
+end
 
 -- Customize LSP float window max width for better diagnostics display
 -- (vim.lsp.with was removed in Neovim 0.11, so wrap open_floating_preview instead)

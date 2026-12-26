@@ -4,6 +4,7 @@
 
 local set = vim.keymap.set
 local opts = { remap = true, silent = true }
+local paste_clean = require("util.paste_clean")
 
 -- Basic command mappings
 set("n", "<leader><cr>", "<cmd>nohl<cr>", { desc = "clear highlight" })
@@ -12,6 +13,28 @@ set("n", ";<space>", "<cmd>e #<cr>", { desc = "switch to other buffer" })
 -- Paste with formatting
 set("n", "=p", "o<esc>p==", { desc = "paste below with indent" })
 set("n", "=P", "O<esc>p==", { desc = "paste above with indent" })
+
+-- Normal mode p/P: paste then strip any ^M (\r) left over from CRLF sources
+-- (e.g. Windows clipboard content on WSL2). Preserves the register and count
+-- the user supplied (v:register / v:count1), since those are lost once we
+-- jump into a Lua callback.
+local function paste_and_clean(key)
+  return function()
+    local reg = vim.v.register
+    local count = vim.v.count1
+    vim.cmd(("normal! \"%s%d%s"):format(reg, count, key))
+    paste_clean.clean_last_paste()
+  end
+end
+
+set("n", "p", paste_and_clean("p"), { desc = "paste and strip ^M" })
+set("n", "P", paste_and_clean("P"), { desc = "paste above and strip ^M" })
+
+-- Manual fallback: strip ^M from the whole buffer, or from a visual
+-- selection / given range, for cases the automatic hooks don't cover
+-- (e.g. a file that already has ^M baked in).
+set("n", "<leader>uM", "<cmd>StripCR<cr>", { desc = "strip ^M from buffer" })
+set("x", "<leader>uM", ":StripCR<cr>", { desc = "strip ^M from selection" })
 
 -- Insert/command mode navigation (Emacs-style)
 set({ "i", "c" }, "<C-f>", "<right>", { desc = "move right" })
@@ -152,7 +175,20 @@ else
   set("n", "<leader>;l", "<cmd>Lazy<cr>", { desc = "lazy menu" })
   set("v", "<C-c>", "y", { desc = "copy" })
   set("v", "<C-v>", "p", { desc = "paste" })
-  set("i", "<C-v>", "<esc>P`[v`]=`]a", { desc = "paste and format" })
+  set("i", "<C-v>", function()
+    -- Mirrors the original "<esc>P`[v`]=`]a" sequence, but runs the ^M
+    -- cleanup on the pasted region between the reindent and re-entering
+    -- insert mode. Everything must go through ONE synchronous feedkeys call:
+    -- splitting the trailing "a" into a later, async feedkeys call made it
+    -- leak into the buffer as a literal character.
+    local keys = vim.api.nvim_replace_termcodes(
+      "<Esc>P`[v`]=`]:lua require('util.paste_clean').clean_last_paste()<CR>a",
+      true,
+      false,
+      true
+    )
+    vim.api.nvim_feedkeys(keys, "x", false)
+  end, { desc = "paste and format, strip ^M" })
   vim.cmd([[
   inoremap <a-o> <Esc>f"i
   inoremap <a-i> <Esc>F"a
