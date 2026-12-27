@@ -1,3 +1,21 @@
+-- Move between nvim windows; at the edge, hand over to the surrounding herdr/tmux pane.
+-- vim-tmux-navigator only knows about tmux, so herdr is handled here.
+local function navigate(wincmd, direction, tmux_cmd)
+  return function()
+    if vim.env.TMUX or not vim.env.HERDR_PANE_ID then
+      vim.cmd(tmux_cmd)
+      return
+    end
+    local win = vim.api.nvim_get_current_win()
+    vim.cmd.wincmd(wincmd)
+    if win == vim.api.nvim_get_current_win() then
+      -- go through the script so herdr remembers which pane to return to
+      local script = vim.fn.expand("~/.config/herdr/navigate.sh")
+      vim.system({ "bash", script, direction }, { env = { HERDR_ACTIVE_PANE_ID = vim.env.HERDR_PANE_ID } })
+    end
+  end
+end
+
 return {
   {
     "tpope/vim-abolish",
@@ -22,12 +40,13 @@ return {
   {
     "christoomey/vim-tmux-navigator",
     keys = {
-      { "<c-h>", "<cmd>TmuxNavigateLeft<cr>", mode = "n" },
-      { "<c-j>", "<cmd>TmuxNavigateDown<cr>", mode = "n" },
-      { "<c-k>", "<cmd>TmuxNavigateUp<cr>", mode = "n" },
-      { "<c-l>", "<cmd>TmuxNavigateRight<cr>", mode = "n" },
+      { "<c-h>", navigate("h", "left", "TmuxNavigateLeft"), mode = "n" },
+      { "<c-j>", navigate("j", "down", "TmuxNavigateDown"), mode = "n" },
+      { "<c-k>", navigate("k", "up", "TmuxNavigateUp"), mode = "n" },
+      { "<c-l>", navigate("l", "right", "TmuxNavigateRight"), mode = "n" },
     },
-    config = function()
+    -- must be set before the plugin loads, or its default maps override the ones above
+    init = function()
       vim.g.tmux_navigator_no_mappings = 1
     end,
   },
